@@ -177,6 +177,15 @@ const state = {
 
   // PBI-107: Shared Saku
   sharedSaku: {
+    selectedGroupId: 'saku-family',
+    contributionAmount: 200000,
+    lastContribution: {
+      groupName: 'Bali Trip',
+      amount: 200000,
+      newTotal: 200000,
+      remaining: 2800000,
+      progressPct: '6.67',
+    },
     groups: [
       {
         id: 'saku-family',
@@ -185,7 +194,29 @@ const state = {
         savedAmount: 1400000,
         targetAmount: 5000000,
         dueDate: '31 Dec 2027',
-        members: ['You', 'Della Amalia', 'Kalina Putri'],
+        members: [
+          { name: 'You', saved: 600000 },
+          { name: 'Della Amalia', saved: 500000 },
+          { name: 'Kalina Putri', saved: 300000 },
+        ],
+        activity: [
+          { title: 'You added funds', date: '18 Nov 2026', amount: 600000 },
+          { title: 'Della Amalia added funds', date: '14 Nov 2026', amount: 500000 },
+        ],
+      },
+      {
+        id: 'saku-bali',
+        name: 'Bali Trip',
+        emoji: '✈️',
+        savedAmount: 0,
+        targetAmount: 3000000,
+        dueDate: '28 Feb 2027',
+        members: [
+          { name: 'You', saved: 0 },
+          { name: 'Della Amalia', saved: 0 },
+          { name: 'Kalina Putri', saved: 0 },
+        ],
+        activity: [],
       },
     ],
     draft: {
@@ -201,6 +232,20 @@ const state = {
   paydayAutoSplit: {
     active: true,
     expectedPayday: 5000000,
+    allocateAmount: 5000000,
+    emergencyBalance: 2500000,
+    simPayday: {
+      amount: 5000000,
+      sender: 'PT Nusantara Digital',
+      creditedTo: 'Main Account',
+      date: '26 Nov 2026 · 09:00',
+    },
+    lastSplit: {
+      amount: 5000000,
+      date: '26 Nov 2026',
+      reference: 'PAS-261126-0042',
+      items: [],
+    },
     allocations: [
       { id: 'main', name: 'Main Account', icon: 'main-account', percent: 50, color: '#0b6b5e' },
       { id: 'celengan', name: 'Celengan', icon: 'celengan', percent: 30, color: '#9ee413' },
@@ -377,6 +422,11 @@ const SPRITES = {
   },
 
   // assets/2.png — Alerts & Status Icons
+  'payday-envelope': {
+    src: 'assets/2.png',
+    boxW: 56, boxH: 56,
+    imgW: '345%', imgH: '435%', left: '-122%', top: '-14%',
+  },
   'reminder-bell': {
     src: 'assets/2.png',
     boxW: 46, boxH: 46,
@@ -384,7 +434,7 @@ const SPRITES = {
   },
   'success-check': {
     src: 'assets/2.png',
-    boxW: 54, boxH: 54,
+    boxW: 72, boxH: 72,
     imgW: '345%', imgH: '435%', left: '-232%', top: '-14%',
   },
 
@@ -2111,10 +2161,10 @@ function renderPbi105Overview() {
       <div class="page-body">
         <div class="row-between">
           <h2 class="section-subtitle" style="margin:0;">Active goal</h2>
-          <button type="button" class="card-action-link" data-route="pbi-105-create">Details</button>
+          <button type="button" class="card-action-link" data-route="pbi-105-detail">Details</button>
         </div>
 
-        <div class="hero-card">
+        <button type="button" class="hero-card" style="width:100%;text-align:left;" data-route="pbi-105-detail">
           <div class="hero-eyebrow">${g.emoji} ${escapeHtml(g.name)}</div>
           <div class="hero-amount">${formatRp(g.savedAmount)}</div>
           <div class="progress-track">
@@ -2124,7 +2174,7 @@ function renderPbi105Overview() {
             <span>${pct}% saved</span>
             <span>Target ${formatRp(g.targetAmount)}</span>
           </div>
-        </div>
+        </button>
 
         <div class="surface-card">
           <div class="kv-row">
@@ -2240,6 +2290,65 @@ function renderPbi105Create() {
 
         <button type="button" class="primary-cta" data-action="save-goal">
           Create Goal
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi105Detail() {
+  const g = state.savingsGoals.goals[0];
+  const remaining = Math.max(0, g.targetAmount - g.savedAmount);
+  const pct = g.targetAmount > 0 ? Math.min(100, Math.round((g.savedAmount / g.targetAmount) * 100)) : 0;
+
+  return `
+    <div class="screen-content">
+      ${subHeader(escapeHtml(g.name), `<span class="status-pill">On track</span>`)}
+      <div class="page-body">
+        <div class="hero-card">
+          <div class="hero-eyebrow">Saved so far</div>
+          <div class="hero-amount">${formatRp(g.savedAmount)}</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%;"></div>
+          </div>
+          <div class="hero-meta-row">
+            <span>${pct}% saved</span>
+            <span>Target ${formatRp(g.targetAmount)}</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Target amount</span>
+            <span class="kv-value">${formatRp(g.targetAmount)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining amount</span>
+            <span class="kv-value">${formatRp(remaining)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Target deadline</span>
+            <span class="kv-value">${g.deadlineLabel}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Time left</span>
+            <span class="kv-value">${g.deadlineMonths} months</span>
+          </div>
+        </div>
+
+        <div class="surface-card" style="padding:12px 16px;">
+          <div class="tx-row">
+            ${renderSprite('main-account', 0.92)}
+            <div class="tx-info">
+              <div class="tx-title">Initial transfer</div>
+              <div class="tx-sub">From Main Account · 19 Nov</div>
+            </div>
+            <div class="tx-amount" style="color:#0b6b5e;">+${formatRp(g.savedAmount)}</div>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta" data-action="back">
+          Back to Goals
         </button>
       </div>
     </div>
@@ -2423,23 +2532,23 @@ function renderPbi107Overview() {
         ${groups.map((grp) => {
           const pct = grp.targetAmount > 0 ? ((grp.savedAmount / grp.targetAmount) * 100).toFixed(1) : '0.0';
           return `
-            <div class="surface-card stack-sm">
-              <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="surface-card stack-sm" style="width:100%;text-align:left;" data-open-saku-group="${grp.id}">
+              <div style="display:flex;align-items:center;gap:12px;width:100%;">
                 <span class="icon-tile mint">${grp.emoji}</span>
                 <div style="flex:1;min-width:0;">
                   <div class="card-title">${escapeHtml(grp.name)}</div>
                   <div class="menu-card-desc">${grp.members.length} members · Due ${grp.dueDate}</div>
                 </div>
-                <strong style="font-size:15.5px;">${pct}%</strong>
+                <strong style="font-size:15px;">${pct}%</strong>
               </div>
               <div class="progress-track light">
                 <div class="progress-fill" style="width:${Math.min(100, Number(pct))}%;"></div>
               </div>
-              <div class="row-between">
-                <span class="kv-label" style="font-size:13.5px;">Saved</span>
-                <span class="kv-value" style="font-size:14.5px;">${formatRp(grp.savedAmount)} / ${formatRp(grp.targetAmount)}</span>
+              <div class="row-between" style="width:100%;">
+                <span class="kv-label" style="font-size:13px;">Saved</span>
+                <span class="kv-value" style="font-size:14px;">${formatRp(grp.savedAmount)} / ${formatRp(grp.targetAmount)}</span>
               </div>
-            </div>
+            </button>
           `;
         }).join('')}
 
@@ -2531,6 +2640,213 @@ function renderPbi107Create() {
   `;
 }
 
+function renderPbi107Detail() {
+  const ss = state.sharedSaku;
+  const grp = ss.groups.find((g) => g.id === ss.selectedGroupId) || ss.groups[0];
+  const remaining = Math.max(0, grp.targetAmount - grp.savedAmount);
+  const pctNum = grp.targetAmount > 0 ? Math.min(100, (grp.savedAmount / grp.targetAmount) * 100) : 0;
+  const pctLabel = pctNum % 1 === 0 ? `${pctNum.toFixed(0)}%` : `${pctNum.toFixed(1)}%`;
+  const userFirstName = (state.auth.userName || 'You').split(' ')[0];
+
+  return `
+    <div class="screen-content">
+      ${subHeader(escapeHtml(grp.name), `<span class="status-pill">${pctLabel}</span>`)}
+      <div class="page-body">
+        <div class="hero-card">
+          <div class="hero-eyebrow">Total savings</div>
+          <div class="hero-amount">${formatRp(grp.savedAmount)}</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pctNum}%;"></div>
+          </div>
+          <div class="hero-meta-row">
+            <span>Target ${formatRp(grp.targetAmount)}</span>
+            <span>${pctLabel}</span>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Remaining</div>
+            <div class="stat-value">${formatRp(remaining)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Deadline</div>
+            <div class="stat-value" style="font-size:15.5px;">${grp.dueDate}</div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <h2 class="section-subtitle" style="margin:0;">Members</h2>
+          <span class="kv-label" style="font-size:13px;">${grp.members.length} members</span>
+        </div>
+
+        <div class="surface-card" style="padding:8px 16px;">
+          ${grp.members.map((m) => {
+            const displayName = m.name === 'You' ? `${userFirstName} (You)` : m.name;
+            const initial = displayName.charAt(0).toUpperCase();
+            const mPct = grp.targetAmount > 0 ? Math.round((m.saved / grp.targetAmount) * 100) : 0;
+            return `
+              <div class="tx-row">
+                <span class="member-avatar-pill">${initial}</span>
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHtml(displayName)}</div>
+                  <div class="tx-sub">${mPct}% of target</div>
+                </div>
+                <div class="tx-amount">${formatRp(m.saved)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h2 class="section-subtitle" style="margin-bottom:0;">Recent activity</h2>
+        <div class="surface-card" style="padding:12px 16px;">
+          ${(!grp.activity || grp.activity.length === 0)
+            ? `<div class="helper-center" style="padding:8px 0;">No contributions yet. Tap below to add your first contribution.</div>`
+            : grp.activity.map((a) => `
+                <div class="tx-row">
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(a.title)}</div>
+                    <div class="tx-sub">${a.date}</div>
+                  </div>
+                  <div class="tx-amount" style="color:#0b6b5e;">+${formatRp(a.amount)}</div>
+                </div>
+              `).join('')
+          }
+        </div>
+
+        <button type="button" class="primary-cta" data-route="pbi-107-contribute">
+          Add Contribution
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi107Contribute() {
+  const ss = state.sharedSaku;
+  const grp = ss.groups.find((g) => g.id === ss.selectedGroupId) || ss.groups[0];
+  const amt = Math.max(0, ss.contributionAmount);
+  const newTotal = grp.savedAmount + amt;
+  const remainingAfter = Math.max(0, grp.targetAmount - newTotal);
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Add Contribution')}
+      <div class="page-body">
+        <div class="numeric-input-box">
+          <div class="numeric-input-top">
+            <span>Contribution to ${escapeHtml(grp.name)}</span>
+            <span>✎</span>
+          </div>
+          <div class="numeric-input-row">
+            <span class="numeric-prefix">Rp</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              class="numeric-input"
+              data-numeric-field="sharedSaku.contributionAmount"
+              data-live-rerender="true"
+              value="${formatNumberInput(amt)}"
+            />
+          </div>
+        </div>
+
+        <div class="preset-chips">
+          <button type="button" class="preset-chip ${amt === 100000 ? 'active' : ''}" data-set-field="sharedSaku.contributionAmount" data-value="100000">Rp100k</button>
+          <button type="button" class="preset-chip ${amt === 200000 ? 'active' : ''}" data-set-field="sharedSaku.contributionAmount" data-value="200000">Rp200k</button>
+          <button type="button" class="preset-chip ${amt === 500000 ? 'active' : ''}" data-set-field="sharedSaku.contributionAmount" data-value="500000">Rp500k</button>
+        </div>
+
+        <h2 class="section-subtitle">Pay from</h2>
+        <div class="radio-card selected">
+          ${renderSprite('main-account', 0.9)}
+          <div class="radio-card-body">
+            <div class="radio-card-title">Main Account</div>
+            <div class="radio-card-desc">Available ${formatRp(state.auth.totalBalance)}</div>
+          </div>
+          <span class="radio-circle"></span>
+        </div>
+
+        <h2 class="section-subtitle">Review</h2>
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Group</span>
+            <span class="kv-value">${escapeHtml(grp.name)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Contribution</span>
+            <span class="kv-value">${formatRp(amt)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">New total savings</span>
+            <span class="kv-value teal">${formatRp(newTotal)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining after</span>
+            <span class="kv-value">${formatRp(remainingAfter)}</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta" data-action="confirm-saku-contribution">
+          Confirm Contribution
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi107Success() {
+  const c = state.sharedSaku.lastContribution;
+
+  return `
+    <div class="screen-content">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="back-btn" data-route="pbi-107" aria-label="Close">✕</button>
+          <h1 class="page-title">Shared Saku</h1>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="success-hero-block">
+          ${renderSprite('success-check', 1.15)}
+          <h2 style="font-size:21px;font-weight:800;margin-top:4px;">Contribution successful</h2>
+          <p class="menu-card-desc" style="font-size:13.5px;">
+            You added ${formatRp(c.amount)} to ${escapeHtml(c.groupName)}
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Total savings</span>
+            <span class="kv-value">${formatRp(c.newTotal)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining</span>
+            <span class="kv-value">${formatRp(c.remaining)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Progress</span>
+            <span class="kv-value teal">${c.progressPct}%</span>
+          </div>
+          <div class="progress-track light" style="margin-top:10px;">
+            <div class="progress-fill" style="width:${Math.min(100, Number(c.progressPct))}%;"></div>
+          </div>
+        </div>
+
+        <div class="stack-sm" style="margin-top:auto;">
+          <button type="button" class="pill-cta-primary" data-route="pbi-107-detail">
+            View Shared Saku
+          </button>
+          <button type="button" class="secondary-cta" data-tab="home">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 /* ==========================================================================
    PBI-108 — Payday Auto-Split Overview, Manage Allocation & Previous Payday
    ========================================================================== */
@@ -2592,6 +2908,15 @@ function renderPbi108Overview() {
           <div class="menu-card-body">
             <div class="menu-card-title">Allocate Previous Payday</div>
             <div class="menu-card-desc">Already received your Payday? Select that transaction and split it.</div>
+          </div>
+          <span class="chevron">›</span>
+        </button>
+
+        <button type="button" class="menu-card" style="border-color:var(--sb-lime-border);background:var(--sb-lime-tint);" data-action="trigger-payday-sim">
+          ${renderSprite('payday-envelope', 0.8)}
+          <div class="menu-card-body">
+            <div class="menu-card-title">Simulate Incoming Payday</div>
+            <div class="menu-card-desc">Preview the incoming transfer notification &amp; auto-split confirmation flow.</div>
           </div>
           <span class="chevron">›</span>
         </button>
@@ -2708,6 +3033,235 @@ function renderPbi108Previous() {
   `;
 }
 
+function renderPbi108Allocate() {
+  const p = state.paydayAutoSplit;
+  const tx = p.previousTransactions.find((t) => t.id === p.selectedPreviousId) || p.previousTransactions[2];
+  const allocAmt = Math.min(tx.amount, Math.max(0, p.allocateAmount));
+  const remainingInMain = Math.max(0, tx.amount - allocAmt);
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Allocation Amount')}
+      <div class="page-body">
+        <div class="surface-card" style="display:flex;align-items:center;gap:12px;">
+          <span class="icon-tile cream">${tx.type === 'company' ? '🏢' : '👤'}</span>
+          <div style="flex:1;min-width:0;">
+            <div class="card-title">${tx.sender}</div>
+            <div class="menu-card-desc">${tx.date}</div>
+          </div>
+          <strong style="font-size:14.5px;color:#0b6b5e;">+${formatRp(tx.amount)}</strong>
+        </div>
+
+        <div class="numeric-input-box">
+          <div class="numeric-input-top">
+            <span>Amount to allocate</span>
+            <span>✎</span>
+          </div>
+          <div class="numeric-input-row">
+            <span class="numeric-prefix">Rp</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              class="numeric-input"
+              data-numeric-field="paydayAutoSplit.allocateAmount"
+              data-live-rerender="true"
+              value="${formatNumberInput(allocAmt)}"
+            />
+          </div>
+          <div class="field-hint" style="margin-top:4px;">Available to allocate: ${formatRp(tx.amount)}</div>
+        </div>
+
+        <h2 class="section-subtitle">Distribution</h2>
+        <div class="surface-card" style="padding:10px 16px;">
+          ${p.allocations.map((a) => {
+            const share = Math.round((allocAmt * a.percent) / 100);
+            return `
+              <div class="tx-row">
+                ${renderSprite(a.icon, 0.85)}
+                <div class="tx-info">
+                  <div class="tx-title">${a.name}</div>
+                  <div class="tx-sub">${a.percent}% of allocation</div>
+                </div>
+                <div class="tx-amount">${formatRp(share)}</div>
+              </div>
+            `;
+          }).join('')}
+          <div class="kv-row" style="padding-top:12px;border-top:1px solid #eceae4;">
+            <span class="kv-label" style="font-size:13px;">Remaining in Main Account</span>
+            <span class="kv-value">${formatRp(remainingInMain)}</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta" data-action="confirm-payday-allocation">
+          Confirm Allocation
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi108Confirm() {
+  const sim = state.paydayAutoSplit.simPayday;
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Confirm Payday')}
+      <div class="page-body">
+        <div class="success-hero-block">
+          <div class="question-circle">?</div>
+          <h2 style="font-size:21px;font-weight:800;">Is this your Payday?</h2>
+          <p class="menu-card-desc" style="font-size:13.5px;max-width:290px;">
+            We received ${formatRp(sim.amount)}. Confirm before we split it with Payday Auto-Split.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Amount</span>
+            <span class="kv-value">${formatRp(sim.amount)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">From</span>
+            <span class="kv-value">${sim.sender}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Credited to</span>
+            <span class="kv-value">${sim.creditedTo}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Date</span>
+            <span class="kv-value">${sim.date}</span>
+          </div>
+        </div>
+
+        <p class="helper-center">
+          If this isn't your Payday, the money stays in your Main Account and nothing is allocated.
+        </p>
+
+        <div class="stack-sm" style="margin-top:auto;">
+          <button type="button" class="pill-cta-primary" data-route="pbi-108-received">
+            Yes, This Is My Payday
+          </button>
+          <button type="button" class="pill-cta-outline" data-action="decline-payday-sim">
+            No, It's Not My Payday
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi108Received() {
+  const sim = state.paydayAutoSplit.simPayday;
+
+  return `
+    <div class="screen-content">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="back-btn" data-route="pbi-108" aria-label="Close">✕</button>
+          <h1 class="page-title">Salary Received</h1>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="success-hero-block">
+          <span class="smm-circle" style="width:76px;height:76px;">${renderSprite('payday-envelope', 1.05)}</span>
+          <h2 style="font-size:21px;font-weight:800;margin-top:4px;">Payday received</h2>
+          <p class="menu-card-desc" style="font-size:13.5px;">
+            ${formatRp(sim.amount)} has arrived in your Main Account.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">From</span>
+            <span class="kv-value">${sim.sender}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Credited to</span>
+            <span class="kv-value">${sim.creditedTo}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Date</span>
+            <span class="kv-value">${sim.date}</span>
+          </div>
+        </div>
+
+        <div class="surface-card highlight-border" style="background:var(--sb-lime-tint);">
+          <div class="card-title" style="font-size:14.5px;">⚡ Payday Auto-Split triggered</div>
+          <div class="menu-card-desc" style="margin-top:3px;">We're splitting your Payday!</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+            <span class="status-pill" style="background:#05463f;color:#b6f000;font-size:11px;padding:3px 10px;">Active</span>
+            <span class="menu-card-desc">just now</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta" data-action="complete-sim-payday">
+          Continue
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi108Success() {
+  const s = state.paydayAutoSplit.lastSplit;
+
+  return `
+    <div class="screen-content">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="back-btn" data-route="pbi-108" aria-label="Close">✕</button>
+          <h1 class="page-title">Allocation Successful</h1>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="success-hero-block">
+          ${renderSprite('success-check', 1.1)}
+          <h2 style="font-size:20.5px;font-weight:800;margin-top:2px;">Payday split successfully</h2>
+          <p class="menu-card-desc" style="font-size:13px;">
+            ${formatRp(s.amount)} was distributed on ${s.date}.
+          </p>
+        </div>
+
+        <div class="surface-card" style="padding:12px 16px;">
+          <div class="card-title" style="margin-bottom:6px;">Updated balances</div>
+          ${s.items.map((item) => `
+            <div class="tx-row">
+              ${renderSprite(item.icon, 0.85)}
+              <div class="tx-info">
+                <div class="tx-title">${item.name}</div>
+                <div class="tx-sub" style="color:#0b6b5e;font-weight:700;">+${formatRp(item.added)}</div>
+              </div>
+              <div class="tx-amount">${formatRp(item.newBalance)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Total allocated</span>
+            <span class="kv-value">${formatRp(s.amount)} · 100%</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Reference</span>
+            <span class="kv-value">${s.reference}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Status</span>
+            <span class="kv-value teal">Completed</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-cta" data-route="pbi-108">
+          Back to Payday Auto-Split
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 
 // --- js/app.js ---
 
@@ -2722,6 +3276,7 @@ const bottomNavEl = document.getElementById('bottom-nav');
 const sheetBackdropEl = document.getElementById('sheet-backdrop');
 const bottomSheetEl = document.getElementById('bottom-sheet');
 const toastEl = document.getElementById('toast');
+const iosPushBannerEl = document.getElementById('ios-push-banner');
 
 const TOP_LEVEL_TABS = new Set(['home', 'assets', 'rewards', 'profile']);
 
@@ -2749,13 +3304,21 @@ const ROUTES = {
   'pbi-103': renderPbi103,
   'pbi-105': renderPbi105Overview,
   'pbi-105-create': renderPbi105Create,
+  'pbi-105-detail': renderPbi105Detail,
   'pbi-106': renderPbi106Overview,
   'pbi-106-weekly': renderPbi106Weekly,
   'pbi-107': renderPbi107Overview,
   'pbi-107-create': renderPbi107Create,
+  'pbi-107-detail': renderPbi107Detail,
+  'pbi-107-contribute': renderPbi107Contribute,
+  'pbi-107-success': renderPbi107Success,
   'pbi-108': renderPbi108Overview,
   'pbi-108-manage': renderPbi108Manage,
   'pbi-108-previous': renderPbi108Previous,
+  'pbi-108-allocate': renderPbi108Allocate,
+  'pbi-108-confirm': renderPbi108Confirm,
+  'pbi-108-received': renderPbi108Received,
+  'pbi-108-success': renderPbi108Success,
 };
 
 let toastTimer = null;
@@ -2826,6 +3389,42 @@ function goBack() {
   render(true);
 }
 
+let pushTimer = null;
+function showPaydayPushNotification() {
+  if (!iosPushBannerEl) return;
+  iosPushBannerEl.classList.remove('hidden');
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    iosPushBannerEl.classList.add('hidden');
+  }, 9000);
+}
+
+function runPaydaySplit(amountToSplit) {
+  const p = state.paydayAutoSplit;
+  const items = p.allocations.map((a) => {
+    const added = Math.round((amountToSplit * a.percent) / 100);
+    let newBal = 0;
+    if (a.id === 'main') {
+      state.auth.totalBalance += added;
+      newBal = state.auth.totalBalance;
+    } else if (a.id === 'celengan') {
+      state.realSuperbank.celenganBalance += added;
+      newBal = state.realSuperbank.celenganBalance;
+    } else {
+      p.emergencyBalance += added;
+      newBal = p.emergencyBalance;
+    }
+    return { name: a.name, icon: a.icon, added, newBalance: newBal };
+  });
+
+  p.lastSplit = {
+    amount: amountToSplit,
+    date: '26 Nov 2026',
+    reference: 'PAS-261126-0042',
+    items,
+  };
+}
+
 function openNotificationsSheet() {
   bottomSheetEl.innerHTML = `
     <div class="sheet-handle"></div>
@@ -2836,6 +3435,16 @@ function openNotificationsSheet() {
       </div>
       <button type="button" class="card-action-link" data-action="close-sheet">Close</button>
     </div>
+    <button type="button" class="notif-item" style="width:100%;text-align:left;background:#f2fce1;border-radius:14px;padding:10px;margin-bottom:6px;" data-action="open-payday-confirm">
+      <img src="${LOGO_SRC}" alt="" class="notif-logo" />
+      <div style="flex:1;">
+        <div class="row-between">
+          <strong style="font-size:13.5px;color:#05463f;">Is this your Payday? (Rp5,000,000)</strong>
+          <span style="font-size:11px;color:#0b6b5e;font-weight:700;">now</span>
+        </div>
+        <p style="font-size:12.5px;color:#4a463f;margin-top:2px;line-height:1.4;">We received Rp5,000,000 from PT Nusantara Digital. Tap to confirm before splitting.</p>
+      </div>
+    </button>
     ${state.notifications.map((n) => `
       <button type="button" class="notif-item" style="width:100%;text-align:left;" data-route="${n.route}">
         <img src="${LOGO_SRC}" alt="" class="notif-logo" />
@@ -3029,6 +3638,13 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  // Open specific Shared Saku group detail
+  if (btn.dataset.openSakuGroup) {
+    state.sharedSaku.selectedGroupId = btn.dataset.openSakuGroup;
+    navigateTo('pbi-107-detail', true);
+    return;
+  }
+
   // Feature route navigation
   if (btn.dataset.route) {
     navigateTo(btn.dataset.route, true);
@@ -3185,17 +3801,46 @@ document.addEventListener('click', (e) => {
     }
     case 'save-shared-saku': {
       const d = state.sharedSaku.draft;
+      const newId = 'saku-' + Date.now();
       state.sharedSaku.groups.unshift({
-        id: 'saku-' + Date.now(),
+        id: newId,
         name: d.name.trim() || 'New Shared Saku',
         emoji: '✈️',
         savedAmount: 0,
         targetAmount: Math.max(100000, d.targetAmount),
         dueDate: d.deadline || '28 Feb 2027',
-        members: ['You', ...d.members],
+        members: [{ name: 'You', saved: 0 }, ...d.members.map((m) => ({ name: m, saved: 0 }))],
+        activity: [],
       });
+      state.sharedSaku.selectedGroupId = newId;
       showToast(`Shared Saku "${d.name || 'New Shared Saku'}" created`);
       goBack();
+      break;
+    }
+    case 'confirm-saku-contribution': {
+      const ss = state.sharedSaku;
+      const grp = ss.groups.find((g) => g.id === ss.selectedGroupId) || ss.groups[0];
+      const amt = Math.max(0, ss.contributionAmount);
+      if (amt <= 0) {
+        showToast('Please enter a contribution amount');
+        break;
+      }
+      grp.savedAmount += amt;
+      const youMember = grp.members.find((m) => m.name === 'You');
+      if (youMember) youMember.saved += amt;
+      grp.activity = grp.activity || [];
+      grp.activity.unshift({ title: 'You added funds', date: 'Just now', amount: amt });
+      state.auth.totalBalance = Math.max(0, state.auth.totalBalance - amt);
+      const remaining = Math.max(0, grp.targetAmount - grp.savedAmount);
+      const pct = grp.targetAmount > 0 ? ((grp.savedAmount / grp.targetAmount) * 100).toFixed(2) : '0.00';
+      ss.lastContribution = {
+        groupName: grp.name,
+        amount: amt,
+        newTotal: grp.savedAmount,
+        remaining,
+        progressPct: pct,
+      };
+      navigateTo('pbi-107-success', true);
       break;
     }
     case 'save-payday-split':
@@ -3207,12 +3852,37 @@ document.addEventListener('click', (e) => {
         (t) => t.id === state.paydayAutoSplit.selectedPreviousId
       );
       if (tx) {
-        state.paydayAutoSplit.expectedPayday = tx.amount;
-        showToast(`Selected ${tx.sender} (${formatRp(tx.amount)}) for split`);
+        state.paydayAutoSplit.allocateAmount = Math.min(5000000, tx.amount);
       }
-      goBack();
+      navigateTo('pbi-108-allocate', true);
       break;
     }
+    case 'confirm-payday-allocation': {
+      const amt = Math.max(0, state.paydayAutoSplit.allocateAmount);
+      if (amt <= 0) {
+        showToast('Enter an amount to allocate');
+        break;
+      }
+      runPaydaySplit(amt);
+      navigateTo('pbi-108-success', true);
+      break;
+    }
+    case 'trigger-payday-sim':
+      showPaydayPushNotification();
+      break;
+    case 'open-payday-confirm':
+      if (iosPushBannerEl) iosPushBannerEl.classList.add('hidden');
+      closeSheet();
+      navigateTo('pbi-108-confirm', true);
+      break;
+    case 'decline-payday-sim':
+      showToast('Kept in Main Account — nothing allocated');
+      navigateTo('pbi-108', false);
+      break;
+    case 'complete-sim-payday':
+      runPaydaySplit(state.paydayAutoSplit.simPayday.amount);
+      navigateTo('pbi-108-success', true);
+      break;
     case 'logout':
       state.auth.isLoggedIn = false;
       navigateTo('welcome', false);
