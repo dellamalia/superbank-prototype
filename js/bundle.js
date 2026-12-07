@@ -427,6 +427,16 @@ const SPRITES = {
     boxW: 56, boxH: 56,
     imgW: '345%', imgH: '435%', left: '-122%', top: '-14%',
   },
+  'limit-alert': {
+    src: 'assets/2.png',
+    boxW: 48, boxH: 48,
+    imgW: '345%', imgH: '435%', left: '-12%', top: '-155%',
+  },
+  'payment-blocked': {
+    src: 'assets/2.png',
+    boxW: 52, boxH: 52,
+    imgW: '345%', imgH: '435%', left: '-122%', top: '-155%',
+  },
   'reminder-bell': {
     src: 'assets/2.png',
     boxW: 46, boxH: 46,
@@ -1712,9 +1722,12 @@ function renderPbi104Overview() {
         <div class="surface-card highlight-border">
           <div class="card-row-header">
             <span class="card-title">Spending Lock</span>
-            <button type="button" class="card-action-link" data-route="pbi-104-edit">Settings</button>
+            <div style="display:flex;gap:12px;">
+              <button type="button" class="card-action-link" data-route="pbi-104-alerts">Alerts</button>
+              <button type="button" class="card-action-link" data-route="pbi-104-edit">Settings</button>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:14px;">
+          <button type="button" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;" data-route="pbi-104-alerts">
             ${renderSprite(g.lockMode === 'hard' ? 'spending-lock' : 'reminder-bell', 1)}
             <div>
               <div class="card-title" style="font-size:15px;">${g.lockMode === 'hard' ? 'Hard Mode' : 'Soft Mode'}</div>
@@ -1724,7 +1737,7 @@ function renderPbi104Overview() {
                   : `We warn you at 80% and 100%, but you can still pay with Superbank.`}
               </div>
             </div>
-          </div>
+          </button>
         </div>
 
         <button type="button" class="primary-cta" data-route="pbi-104-edit">
@@ -1784,6 +1797,133 @@ function renderPbi104Details() {
               </div>
             </div>
           `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi104Alerts() {
+  const g = state.grabLimit;
+  const remaining = Math.max(0, g.limitAmount - g.spentAmount);
+  const usedPct = g.limitAmount > 0 ? Math.round((g.spentAmount / g.limitAmount) * 100) : 80;
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Spending Alerts')}
+      <div class="page-body">
+        <div class="surface-card">
+          <div class="kv-label" style="font-size:12.5px;">Current status</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;">Careful · ${usedPct}% used</div>
+          <div class="milestone-grid">
+            <div class="milestone-box info">✓ 50%<br/>Info</div>
+            <div class="milestone-box warn">80%<br/>Warning</div>
+            <div class="milestone-box limit">100%<br/>Limit reached</div>
+          </div>
+        </div>
+
+        <h2 class="section-subtitle">Notifications</h2>
+
+        <div class="surface-card" style="background:#fef6e4;border-color:#f6d48a;display:flex;gap:12px;align-items:flex-start;">
+          ${renderSprite('limit-alert', 0.95)}
+          <div style="flex:1;">
+            <div class="card-title" style="font-size:14.5px;">You're close to your limit</div>
+            <div class="menu-card-desc" style="margin-top:3px;">You've used ${usedPct}% of your Grab limit. ${formatRp(remaining)} left for ${g.daysLeft} days.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+              <span class="status-pill" style="background:#05463f;color:#ffffff;font-size:11px;padding:3px 10px;">Both modes</span>
+              <span class="menu-card-desc">at 80%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card" style="display:flex;gap:12px;align-items:flex-start;">
+          ${renderSprite('reminder-bell', 0.95)}
+          <div style="flex:1;">
+            <div class="card-title" style="font-size:14.5px;">Limit reached</div>
+            <div class="menu-card-desc" style="margin-top:3px;">You've spent ${formatRp(g.limitAmount)}. You can still pay, but we'll keep reminding you.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+              <span class="status-pill" style="background:#eceae5;color:#1c1b1a;font-size:11px;padding:3px 10px;">Soft Mode</span>
+              <span class="menu-card-desc">at 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="surface-card" style="background:#fdeaea;border-color:#f6bcbc;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;" data-route="pbi-104-blocked">
+          ${renderSprite('payment-blocked', 0.95)}
+          <div style="flex:1;">
+            <div class="card-title" style="font-size:14.5px;">Grab payments blocked</div>
+            <div class="menu-card-desc" style="margin-top:3px;">You've spent ${formatRp(g.limitAmount)}. New Grab payments are blocked until 1 Dec.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+              <span class="status-pill" style="background:#05463f;color:#ffffff;font-size:11px;padding:3px 10px;">Hard Mode</span>
+              <span class="menu-card-desc">at 100% · Tap to preview</span>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="primary-cta" data-route="pbi-104-details">
+          View Details
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi104Blocked() {
+  const g = state.grabLimit;
+
+  return `
+    <div class="screen-content">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="back-btn" data-action="back" aria-label="Close">✕</button>
+          <h1 class="page-title">Payment<br/>Blocked</h1>
+        </div>
+        <span class="status-pill" style="background:#05463f;color:#ffffff;">Hard Mode</span>
+      </div>
+
+      <div class="page-body">
+        <div class="success-hero-block">
+          <div class="blocked-badge-outer">
+            <div class="blocked-badge-inner">
+              ${renderSprite('payment-blocked', 1.25)}
+            </div>
+          </div>
+          <h2 style="font-size:21px;font-weight:800;margin-top:2px;">Grab payment blocked</h2>
+          <p class="menu-card-desc" style="font-size:13px;max-width:290px;">
+            You've reached your ${formatRp(g.limitAmount)} monthly Grab limit, so this payment can't go through Superbank.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Payment</span>
+            <span class="kv-value">GrabFood · Rp45,000</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Spent this month</span>
+            <span class="kv-value">${formatRp(g.limitAmount)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Available to spend</span>
+            <span class="kv-value" style="color:#c93b2b;">Rp0</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Unlocks on</span>
+            <span class="kv-value">1 Dec 2026</span>
+          </div>
+        </div>
+
+        <p class="helper-center">
+          Only Grab payments through Superbank are blocked. Your other payments are not affected.
+        </p>
+
+        <div class="stack-sm" style="margin-top:auto;">
+          <button type="button" class="pill-cta-primary" data-route="pbi-104-edit">
+            Edit Spending Lock
+          </button>
+          <button type="button" class="secondary-cta" data-tab="home">
+            Back to Dashboard
+          </button>
         </div>
       </div>
     </div>
@@ -2370,15 +2510,15 @@ function renderPbi105Overview() {
         <div class="surface-card highlight-border">
           <div class="card-row-header">
             <span class="card-title">Monthly plan</span>
-            <button type="button" class="card-action-link" data-route="pbi-105-create">View plan</button>
+            <button type="button" class="card-action-link" data-route="pbi-105-plan">View plan</button>
           </div>
-          <div style="display:flex;align-items:center;gap:14px;">
+          <button type="button" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;" data-route="pbi-105-plan">
             ${renderSprite('monthly-plan', 1)}
             <div>
               <div class="card-title" style="font-size:15.5px;">Save ${formatRp(monthlyPlan)} / month</div>
               <div class="menu-card-desc">to reach your goal by ${g.deadlineLabel}</div>
             </div>
-          </div>
+          </button>
         </div>
 
         <button type="button" class="primary-cta" data-route="pbi-105-create">
@@ -2531,10 +2671,74 @@ function renderPbi105Detail() {
           <button type="button" class="pill-cta-primary" data-action="quick-add-goal-savings">
             Add Savings
           </button>
-          <button type="button" class="secondary-cta" data-action="back">
+          <button type="button" class="secondary-cta" data-route="pbi-105-plan">
             View Monthly Plan
           </button>
         </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi105Plan() {
+  const g = state.savingsGoals.goals[0];
+  const remaining = Math.max(0, g.targetAmount - g.savedAmount);
+  const months = Math.max(1, g.deadlineMonths);
+  const monthly = Math.round(remaining / months);
+  const shortK = `${Math.round(monthly / 1000)}k`;
+  const monthNames = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+  const slots = Array.from({ length: Math.min(5, months) }, (_, i) => monthNames[i % 12]);
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Monthly Savings Plan')}
+      <div class="page-body">
+        <div class="hero-card">
+          <div class="hero-eyebrow">Suggested monthly savings</div>
+          <div class="hero-amount">${formatRp(monthly)}</div>
+          <div class="hero-meta-row">
+            <span>${formatRp(remaining)} left</span>
+            <span>${months} months left</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-title" style="margin-bottom:10px;">How it's calculated</div>
+          <div class="kv-row">
+            <span class="kv-label">Target amount</span>
+            <span class="kv-value">${formatRp(g.targetAmount)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Current savings</span>
+            <span class="kv-value">− ${formatRp(g.savedAmount)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Remaining amount</span>
+            <span class="kv-value">${formatRp(remaining)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Months left</span>
+            <span class="kv-value">÷ ${months}</span>
+          </div>
+          <div class="row-between" style="background:var(--sb-lime-tint);border-radius:12px;padding:11px 12px;margin-top:8px;">
+            <span style="font-size:13.5px;font-weight:700;color:#05463f;">Monthly savings</span>
+            <span style="font-size:15.5px;font-weight:800;color:#05463f;">${formatRp(monthly)}</span>
+          </div>
+        </div>
+
+        <h2 class="section-subtitle">Your ${months}-month plan</h2>
+        <div class="plan-months-grid">
+          ${slots.map((m) => `
+            <div class="plan-month-card">
+              <span>${m}</span>
+              <strong>${shortK}</strong>
+            </div>
+          `).join('')}
+        </div>
+
+        <button type="button" class="primary-cta" data-route="pbi-105">
+          Back to Goals
+        </button>
       </div>
     </div>
   `;
@@ -2671,20 +2875,79 @@ function renderPbi106Weekly() {
           <span class="kv-value">+${formatRp(diff)} · +${diffPct}%</span>
         </div>
 
+        <button type="button" class="primary-cta" data-route="pbi-106-breakdown">
+          See Breakdown
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi106Breakdown() {
+  const s = state.spendingInsights;
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Spending<br/>Breakdown', `<span class="status-pill">${s.currRange}</span>`)}
+      <div class="page-body">
         <div class="surface-card">
-          <div class="card-row-header">
-            <span class="card-title">Category breakdown</span>
+          <div class="kv-label" style="font-size:13px;">Total this week</div>
+          <div style="font-size:28px;font-weight:800;margin-top:2px;">${formatRp(s.thisWeekSpend)}</div>
+          <div class="multi-bar" style="margin-bottom:2px;">
+            <div class="multi-bar-seg" style="width:57.8%;background:#0b6b5e;"></div>
+            <div class="multi-bar-seg" style="width:26.7%;background:#9ee413;"></div>
+            <div class="multi-bar-seg" style="width:15.5%;background:#f59e0b;"></div>
           </div>
-          ${s.breakdown.map((b) => `
-            <div class="tx-row">
-              ${renderSprite(b.icon, 0.88)}
-              <div class="tx-info">
-                <div class="tx-title">${b.name}</div>
-                <div class="tx-sub">${b.share}% of weekly Grab spend</div>
+        </div>
+
+        <div class="surface-card" style="padding:8px 14px;">
+          <div class="tx-row" style="background:var(--sb-lime-tint);margin:0 -8px;padding:10px 8px;border-radius:14px;">
+            ${renderSprite('grabfood', 0.9)}
+            <div class="tx-info">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="tx-title" style="color:#0b6b5e;">GrabFood</span>
+                <span class="status-pill" style="background:#05463f;color:#ffffff;font-size:10px;padding:2px 8px;">Highest</span>
               </div>
-              <div class="tx-amount">${formatRp(b.amount)}</div>
+              <div class="tx-sub">57.8% of spending</div>
             </div>
-          `).join('')}
+            <div class="tx-amount">Rp260,000</div>
+          </div>
+
+          <div class="tx-row">
+            ${renderSprite('grabcar', 0.9)}
+            <div class="tx-info">
+              <div class="tx-title" style="color:#8cc800;">GrabCar</div>
+              <div class="tx-sub">26.7% of spending</div>
+            </div>
+            <div class="tx-amount">Rp120,000</div>
+          </div>
+
+          <div class="tx-row">
+            ${renderSprite('grabbike', 0.9)}
+            <div class="tx-info">
+              <div class="tx-title" style="color:#f59e0b;">GrabBike</div>
+              <div class="tx-sub">15.5% of spending</div>
+            </div>
+            <div class="tx-amount">Rp70,000</div>
+          </div>
+        </div>
+
+        <h2 class="section-subtitle">Insights &amp; tips</h2>
+        <div class="surface-card soft-green stack-md">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            ${renderSprite('grabfood', 0.78)}
+            <div>
+              <div class="card-title" style="font-size:14px;">GrabFood is over half of your spending</div>
+              <div class="menu-card-desc" style="margin-top:3px;">Your GrabFood orders make up over half of your weekly spending. Try reducing unnecessary orders next week.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            ${renderSprite('insights-chart', 0.78)}
+            <div>
+              <div class="card-title" style="font-size:14px;">Spending is up Rp100,000</div>
+              <div class="menu-card-desc" style="margin-top:3px;">You spent 28.6% more than last week. Rp50,000 is left of your weekly limit.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3492,6 +3755,8 @@ const ROUTES = {
   'grab-hub': renderGrabHub,
   'pbi-104': renderPbi104Overview,
   'pbi-104-details': renderPbi104Details,
+  'pbi-104-alerts': renderPbi104Alerts,
+  'pbi-104-blocked': renderPbi104Blocked,
   'pbi-104-edit': renderPbi104Edit,
   'pbi-102': renderPbi102Overview,
   'pbi-102-allocate': renderPbi102Allocate,
@@ -3501,8 +3766,10 @@ const ROUTES = {
   'pbi-105': renderPbi105Overview,
   'pbi-105-create': renderPbi105Create,
   'pbi-105-detail': renderPbi105Detail,
+  'pbi-105-plan': renderPbi105Plan,
   'pbi-106': renderPbi106Overview,
   'pbi-106-weekly': renderPbi106Weekly,
+  'pbi-106-breakdown': renderPbi106Breakdown,
   'pbi-107': renderPbi107Overview,
   'pbi-107-create': renderPbi107Create,
   'pbi-107-detail': renderPbi107Detail,
@@ -3571,7 +3838,58 @@ function navigateTo(route, pushHistory = true) {
   render(true);
 }
 
+const PARENT_ROUTE = {
+  'grab-hub': 'home',
+  'pbi-104': 'grab-hub',
+  'pbi-104-edit': 'pbi-104',
+  'pbi-104-details': 'pbi-104',
+  'pbi-104-alerts': 'pbi-104',
+  'pbi-104-blocked': 'pbi-104-alerts',
+  'pbi-102': 'grab-hub',
+  'pbi-102-allocate': 'pbi-102',
+  'pbi-102-confirm': 'pbi-102-allocate',
+  'pbi-102-success': 'home',
+  'pbi-103': 'home',
+  'pbi-105': 'home',
+  'pbi-105-create': 'pbi-105',
+  'pbi-105-detail': 'pbi-105',
+  'pbi-105-plan': 'pbi-105',
+  'pbi-106': 'grab-hub',
+  'pbi-106-weekly': 'pbi-106',
+  'pbi-106-breakdown': 'pbi-106-weekly',
+  'pbi-107': 'home',
+  'pbi-107-create': 'pbi-107',
+  'pbi-107-detail': 'pbi-107',
+  'pbi-107-contribute': 'pbi-107-detail',
+  'pbi-107-success': 'pbi-107',
+  'pbi-108': 'home',
+  'pbi-108-manage': 'pbi-108',
+  'pbi-108-previous': 'pbi-108',
+  'pbi-108-allocate': 'pbi-108-previous',
+  'pbi-108-confirm': 'pbi-108',
+  'pbi-108-received': 'pbi-108',
+  'pbi-108-success': 'pbi-108',
+  'real-celengan': 'home',
+  'real-promos': 'home',
+  'real-missions': 'rewards',
+  'real-vouchers': 'rewards',
+  'real-voucher-detail': 'real-vouchers',
+  'qris': 'home',
+};
+
 function goBack() {
+  const current = state.nav.route;
+  if (PARENT_ROUTE[current]) {
+    const target = PARENT_ROUTE[current];
+    state.nav.route = target;
+    if (TOP_LEVEL_TABS.has(target)) {
+      state.nav.activeTab = target;
+      state.nav.history = [];
+    }
+    render(true);
+    return;
+  }
+
   if (state.nav.history.length > 0) {
     const prev = state.nav.history.pop();
     state.nav.route = prev;
