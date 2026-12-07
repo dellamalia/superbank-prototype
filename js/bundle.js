@@ -1576,6 +1576,16 @@ function renderRealVoucherDetail() {
 
 const EDIT_PENCIL_SVG = `<span class="edit-pencil-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span>`;
 
+function renderSuccessBadge() {
+  return `
+    <div class="success-badge-outer" aria-hidden="true">
+      <div class="success-badge-inner">
+        ${renderSprite('success-check', 1.48)}
+      </div>
+    </div>
+  `;
+}
+
 function subHeader(title, pillHtml = '') {
   return `
     <div class="sub-header">
@@ -1671,10 +1681,13 @@ function renderPbi104Overview() {
         </div>
 
         <div class="stat-grid">
-          <div class="stat-card">
-            <div class="stat-label">Total spending</div>
+          <button type="button" class="stat-card" style="text-align:left;" data-route="pbi-104-details">
+            <div class="row-between">
+              <span class="stat-label">Total spending</span>
+              <span style="color:#0b6b5e;font-weight:800;">›</span>
+            </div>
             <div class="stat-value">${formatRp(g.spentAmount)}</div>
-          </div>
+          </button>
           <div class="stat-card">
             <div class="stat-label">Days left</div>
             <div class="stat-value">${g.daysLeft} days</div>
@@ -1714,23 +1727,64 @@ function renderPbi104Overview() {
           </div>
         </div>
 
-        <div class="surface-card">
-          <div class="card-row-header">
-            <span class="card-title">By category</span>
-            <span class="kv-label" style="font-size:12.5px;">PBI-101</span>
-          </div>
-          ${g.categories.map((cat) => `
-            <div class="tx-row">
-              ${renderSprite(cat.icon, 0.9)}
-              <div class="tx-info"><div class="tx-title">${cat.name}</div></div>
-              <div class="tx-amount">${formatRp(cat.amount)}</div>
-            </div>
-          `).join('')}
-        </div>
-
         <button type="button" class="primary-cta" data-route="pbi-104-edit">
           Set Spending Limit
         </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi104Details() {
+  const g = state.grabLimit;
+  const usedPct = g.limitAmount > 0 ? Math.round((g.spentAmount / g.limitAmount) * 100) : 0;
+  const txList = [
+    { icon: 'grabfood', title: 'GrabFood · Nasi Bu Ratna', date: '4 Nov · 12:10', amount: 54000, pct: '10.8%' },
+    { icon: 'grabcar', title: 'GrabCar · Dago → Cihampelas', date: '3 Nov · 18:45', amount: 46000, pct: '9.2%' },
+    { icon: 'grabfood', title: 'GrabFood · Kopi Kenangan', date: '3 Nov · 09:30', amount: 38000, pct: '7.6%' },
+    { icon: 'grabbike', title: 'GrabBike · Buah Batu', date: '2 Nov · 07:55', amount: 28000, pct: '5.6%' },
+    { icon: 'grabfood', title: 'GrabFood · Ayam Geprek', date: '2 Nov · 19:20', amount: 64000, pct: '12.8%' },
+  ];
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Spending Details')}
+      <div class="page-body">
+        <div class="surface-card">
+          <div class="kv-label" style="font-size:13px;">Total this month · ${usedPct}% of limit</div>
+          <div style="font-size:28px;font-weight:800;margin-top:2px;">${formatRp(g.spentAmount)}</div>
+          <div class="multi-bar">
+            <div class="multi-bar-seg" style="width:58%;background:#0b6b5e;"></div>
+            <div class="multi-bar-seg" style="width:27%;background:#9ee413;"></div>
+            <div class="multi-bar-seg" style="width:15%;background:#f59e0b;"></div>
+          </div>
+          <div class="alloc-legend">
+            <div class="alloc-legend-item"><strong style="color:#0b6b5e;">GrabFood</strong><span>58%</span></div>
+            <div class="alloc-legend-item"><strong style="color:#8cc800;">GrabCar</strong><span>27%</span></div>
+            <div class="alloc-legend-item"><strong style="color:#f59e0b;">GrabBike</strong><span>15%</span></div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <h2 class="section-subtitle" style="margin:0;">Transaction history</h2>
+          <span class="card-action-link">See all</span>
+        </div>
+
+        <div class="surface-card" style="padding:8px 16px;">
+          ${txList.map((tx) => `
+            <div class="tx-row">
+              ${renderSprite(tx.icon, 0.9)}
+              <div class="tx-info">
+                <div class="tx-title">${tx.title}</div>
+                <div class="tx-sub">${tx.date}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="tx-amount">-${formatRp(tx.amount)}</div>
+                <div style="font-size:11.5px;font-weight:700;color:#0b6b5e;">${tx.pct} of limit</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       </div>
     </div>
   `;
@@ -1949,8 +2003,141 @@ function renderPbi102Allocate() {
           <span class="radio-circle"></span>
         </button>
 
-        <button type="button" class="primary-cta" data-action="confirm-budget-allocation">
+        <button type="button" class="primary-cta" data-route="pbi-102-confirm">
           Continue
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi102Confirm() {
+  const f = state.finalSummary;
+  const saveAmt = Math.min(f.remainingBudget, Math.max(0, f.amountToSave));
+  const carryAmt = Math.max(0, f.remainingBudget - saveAmt);
+  const savePct = f.remainingBudget > 0 ? Math.round((saveAmt / f.remainingBudget) * 100) : 0;
+  const destLabel = f.destination === 'celengan' ? 'Celengan' : 'Main Savings Account';
+  const novBudget = f.monthlyLimit + carryAmt;
+
+  return `
+    <div class="screen-content">
+      ${subHeader('Allocation Confirmation')}
+      <div class="page-body">
+        <div class="hero-card">
+          <div class="hero-eyebrow">Amount Allocated</div>
+          <div class="hero-amount">${formatRp(saveAmt)}</div>
+          <div style="font-size:13px;opacity:0.9;margin-top:6px;">
+            From October's remaining budget to savings.
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Save to</span>
+            <span class="kv-value">${destLabel}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Funding Source</span>
+            <span class="kv-value">Grab Spending Limit</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Period</span>
+            <span class="kv-value">Oct 2026 · Monthly</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Carry Over to Nov 2026</span>
+            <span class="kv-value teal">${formatRp(carryAmt)}</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="multi-bar" style="margin-top:0;">
+            <div class="multi-bar-seg" style="width:${savePct}%;background:#9ee413;"></div>
+            <div class="multi-bar-seg" style="width:${100 - savePct}%;background:#0b6b5e;"></div>
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="kv-label" style="font-size:12.5px;">To Savings</div>
+              <div style="font-size:14.5px;font-weight:800;color:#8cc800;">${formatRp(saveAmt)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="kv-label" style="font-size:12.5px;">Carry Over to Nov</div>
+              <div style="font-size:14.5px;font-weight:800;color:#0b6b5e;">${formatRp(carryAmt)}</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="helper-center">
+          November's budget will become ${formatRp(novBudget)}<br/>
+          (${formatRp(f.monthlyLimit)} + ${formatRp(carryAmt)} carried over)
+        </p>
+
+        <div class="stack-sm" style="margin-top:auto;">
+          <button type="button" class="pill-cta-primary" data-action="confirm-budget-allocation">
+            Confirm
+          </button>
+          <button type="button" class="secondary-cta" data-action="back">
+            Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPbi102Success() {
+  const f = state.finalSummary;
+  const saveAmt = Math.min(f.remainingBudget, Math.max(0, f.amountToSave));
+  const carryAmt = Math.max(0, f.remainingBudget - saveAmt);
+  const destLabel = f.destination === 'celengan' ? 'Celengan' : 'Main Savings Account';
+  const novBudget = f.monthlyLimit + carryAmt;
+  const basePct = novBudget > 0 ? Math.round((f.monthlyLimit / novBudget) * 100) : 90;
+
+  return `
+    <div class="screen-content">
+      <div class="page-body" style="padding-top:14px;">
+        <div class="success-hero-block">
+          ${renderSuccessBadge()}
+          <h2 style="font-size:22px;font-weight:800;line-height:1.25;">Budget Allocation<br/>Successful!</h2>
+          <p class="menu-card-desc" style="font-size:13px;max-width:295px;">
+            ${formatRp(saveAmt)} has been added to ${destLabel} and ${formatRp(carryAmt)} has been carried over to November budget.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="kv-row">
+            <span class="kv-label">Allocated to ${destLabel}</span>
+            <span class="kv-value teal">${formatRp(saveAmt)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">Carry Over to Nov 2026</span>
+            <span class="kv-value">${formatRp(carryAmt)}</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-label">November Budget</span>
+            <span class="kv-value teal">${formatRp(novBudget)}</span>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="multi-bar" style="margin-top:0;">
+            <div class="multi-bar-seg" style="width:${basePct}%;background:#0b6b5e;"></div>
+            <div class="multi-bar-seg" style="width:${100 - basePct}%;background:#9ee413;"></div>
+          </div>
+          <div class="row-between">
+            <div>
+              <div class="kv-label" style="font-size:12.5px;">Base Limit</div>
+              <div style="font-size:14.5px;font-weight:800;color:#0b6b5e;">${formatRp(f.monthlyLimit)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="kv-label" style="font-size:12.5px;">Oct Carry over</div>
+              <div style="font-size:14.5px;font-weight:800;color:#8cc800;">${formatRp(carryAmt)}</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="pill-cta-primary" style="margin-top:auto;" data-tab="home">
+          Back to Dashboard
         </button>
       </div>
     </div>
@@ -2340,9 +2527,14 @@ function renderPbi105Detail() {
           </div>
         </div>
 
-        <button type="button" class="primary-cta" data-action="back">
-          Back to Goals
-        </button>
+        <div class="stack-sm" style="margin-top:auto;">
+          <button type="button" class="pill-cta-primary" data-action="quick-add-goal-savings">
+            Add Savings
+          </button>
+          <button type="button" class="secondary-cta" data-action="back">
+            View Monthly Plan
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -2802,7 +2994,7 @@ function renderPbi107Success() {
 
       <div class="page-body">
         <div class="success-hero-block">
-          ${renderSprite('success-check', 1.15)}
+          ${renderSuccessBadge()}
           <h2 style="font-size:21px;font-weight:800;margin-top:4px;">Contribution successful</h2>
           <p class="menu-card-desc" style="font-size:13.5px;">
             You added ${formatRp(c.amount)} to ${escapeHtml(c.groupName)}
@@ -2925,10 +3117,11 @@ function renderPbi108Overview() {
 function renderPbi108Manage() {
   const p = state.paydayAutoSplit;
   const totalPct = p.allocations.reduce((s, a) => s + a.percent, 0);
+  const totalAmt = Math.round((p.expectedPayday * totalPct) / 100);
 
   return `
     <div class="screen-content">
-      ${subHeader('Manage Allocation')}
+      ${subHeader('Allocation Setup')}
       <div class="page-body">
         <div class="numeric-input-box">
           <div class="numeric-input-top">
@@ -2947,35 +3140,42 @@ function renderPbi108Manage() {
           </div>
         </div>
 
-        <div class="surface-card stack-md">
-          <div class="row-between">
-            <span class="card-title">Split percentages</span>
-            <span class="status-pill ${totalPct === 100 ? '' : 'inactive'}">Total ${totalPct}%</span>
-          </div>
+        <div class="row-between">
+          <h2 class="section-subtitle" style="margin:0;">Allocation</h2>
+          <button type="button" class="card-action-link" style="font-size:22px;line-height:1;" data-action="toast" data-message="3 allocation destinations active">+</button>
+        </div>
+
+        <div class="stack-sm">
           ${p.allocations.map((a, idx) => {
             const amt = Math.round((p.expectedPayday * a.percent) / 100);
             return `
-              <div class="stack-xs">
-                <div class="row-between">
-                  <span style="font-weight:700;font-size:14.5px;">${a.name}</span>
-                  <span style="font-weight:800;color:${a.color};">${a.percent}% · ${formatRp(amt)}</span>
+              <div class="surface-card" style="display:flex;align-items:center;gap:12px;padding:13px 15px;">
+                ${renderSprite(a.icon, 0.9)}
+                <div style="flex:1;min-width:0;">
+                  <div class="card-title" style="font-size:14.5px;">${a.name}</div>
+                  <div class="menu-card-desc">${formatRp(amt)}</div>
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value="${a.percent}"
-                  data-payday-slider="${idx}"
-                  style="width:100%;accent-color:#05463f;"
-                />
+                <label class="alloc-pct-pill">
+                  <input type="number" min="0" max="100" value="${a.percent}" data-payday-pct="${idx}" aria-label="${a.name} percentage" />
+                  <span>%</span>
+                </label>
               </div>
             `;
           }).join('')}
         </div>
 
+        <div class="surface-card">
+          <div class="row-between">
+            <span class="kv-label">Total allocated</span>
+            <span class="kv-value">${totalPct}% · ${formatRp(totalAmt)}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:${totalPct === 100 ? '#0b6b5e' : '#c93b2b'};margin-top:8px;">
+            ${totalPct === 100 ? '✓ Allocation totals 100%.' : `Total is ${totalPct}% — adjust to equal 100%.`}
+          </div>
+        </div>
+
         <button type="button" class="primary-cta" data-action="save-payday-split">
-          Save Allocation
+          Save Preferences
         </button>
       </div>
     </div>
@@ -3101,7 +3301,7 @@ function renderPbi108Confirm() {
       ${subHeader('Confirm Payday')}
       <div class="page-body">
         <div class="success-hero-block">
-          <div class="question-circle">?</div>
+          <div class="question-circle"><div class="question-circle-inner">?</div></div>
           <h2 style="font-size:21px;font-weight:800;">Is this your Payday?</h2>
           <p class="menu-card-desc" style="font-size:13.5px;max-width:290px;">
             We received ${formatRp(sim.amount)}. Confirm before we split it with Payday Auto-Split.
@@ -3211,7 +3411,7 @@ function renderPbi108Success() {
 
       <div class="page-body">
         <div class="success-hero-block">
-          ${renderSprite('success-check', 1.1)}
+          ${renderSuccessBadge()}
           <h2 style="font-size:20.5px;font-weight:800;margin-top:2px;">Payday split successfully</h2>
           <p class="menu-card-desc" style="font-size:13px;">
             ${formatRp(s.amount)} was distributed on ${s.date}.
@@ -3291,9 +3491,12 @@ const ROUTES = {
 
   'grab-hub': renderGrabHub,
   'pbi-104': renderPbi104Overview,
+  'pbi-104-details': renderPbi104Details,
   'pbi-104-edit': renderPbi104Edit,
   'pbi-102': renderPbi102Overview,
   'pbi-102-allocate': renderPbi102Allocate,
+  'pbi-102-confirm': renderPbi102Confirm,
+  'pbi-102-success': renderPbi102Success,
   'pbi-103': renderPbi103,
   'pbi-105': renderPbi105Overview,
   'pbi-105-create': renderPbi105Create,
@@ -3757,9 +3960,17 @@ document.addEventListener('click', (e) => {
     case 'confirm-budget-allocation': {
       const amt = Math.min(state.finalSummary.remainingBudget, state.finalSummary.amountToSave);
       state.finalSummary.allocatedToSavings = amt;
-      const dest = state.finalSummary.destination === 'celengan' ? 'Celengan' : 'Main Savings Account';
-      showToast(`Allocated ${formatRp(amt)} to ${dest}`);
-      goBack();
+      if (state.finalSummary.destination === 'celengan') {
+        state.realSuperbank.celenganBalance += amt;
+      }
+      navigateTo('pbi-102-success', true);
+      break;
+    }
+    case 'quick-add-goal-savings': {
+      const g = state.savingsGoals.goals[0];
+      g.savedAmount = Math.min(g.targetAmount, g.savedAmount + 500000);
+      showToast(`Added Rp500,000 to ${g.name}!`);
+      render();
       break;
     }
     case 'save-spare-change':
@@ -3924,6 +4135,14 @@ document.addEventListener('input', (e) => {
 
   if (el.dataset.textField) {
     setNestedValue(el.dataset.textField, el.value);
+    return;
+  }
+
+  if (el.dataset.paydayPct !== undefined) {
+    const idx = Number(el.dataset.paydayPct);
+    const val = Math.max(0, Math.min(100, parseInt(el.value || '0', 10) || 0));
+    state.paydayAutoSplit.allocations[idx].percent = val;
+    render();
     return;
   }
 
