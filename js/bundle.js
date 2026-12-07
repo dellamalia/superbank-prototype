@@ -720,15 +720,6 @@ function renderAuthScreen() {
           />
         </div>
 
-        <div class="auth-quick-chips">
-          <button type="button" class="quick-chip ${a.userName === 'Katie Nicole Fraser' ? 'active' : ''}" data-quick-name="Katie Nicole Fraser">
-            Katie Nicole Fraser
-          </button>
-          <button type="button" class="quick-chip ${a.userName === 'Della Amalia' ? 'active' : ''}" data-quick-name="Della Amalia">
-            Della Amalia
-          </button>
-        </div>
-
         ${isSignUp ? `
           <button type="button" class="consent-row" data-action="toggle-consent">
             <span class="consent-circle ${a.consentChecked ? 'checked' : ''}">${a.consentChecked ? '✓' : ''}</span>
@@ -1255,7 +1246,7 @@ function renderProfileTab() {
         </div>
 
         <button type="button" class="secondary-cta" data-action="logout">
-          Log Out / Switch User
+          Log Out
         </button>
       </div>
     </div>
@@ -1583,6 +1574,8 @@ function renderRealVoucherDetail() {
 // --- js/screens/pbi-routes.js ---
 
 
+const EDIT_PENCIL_SVG = `<span class="edit-pencil-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span>`;
+
 function subHeader(title, pillHtml = '') {
   return `
     <div class="sub-header">
@@ -1766,7 +1759,7 @@ function renderPbi104Edit() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Grab spending limit</span>
-            <span aria-hidden="true">✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -1898,7 +1891,7 @@ function renderPbi102Allocate() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Amount to Save</span>
-            <span aria-hidden="true">✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -2033,7 +2026,7 @@ function renderPbi103() {
             <div class="numeric-input-box">
               <div class="numeric-input-top">
                 <span>Custom rounding step</span>
-                <span>✎</span>
+                ${EDIT_PENCIL_SVG}
               </div>
               <div class="numeric-input-row">
                 <span class="numeric-prefix">Rp</span>
@@ -2231,7 +2224,7 @@ function renderPbi105Create() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Target amount</span>
-            <span>✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -2582,7 +2575,7 @@ function renderPbi107Create() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Target amount (Rp)</span>
-            <span>✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -2736,7 +2729,7 @@ function renderPbi107Contribute() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Contribution to ${escapeHtml(grp.name)}</span>
-            <span>✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -2940,7 +2933,7 @@ function renderPbi108Manage() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Expected monthly Payday</span>
-            <span>✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -3055,7 +3048,7 @@ function renderPbi108Allocate() {
         <div class="numeric-input-box">
           <div class="numeric-input-top">
             <span>Amount to allocate</span>
-            <span>✎</span>
+            ${EDIT_PENCIL_SVG}
           </div>
           <div class="numeric-input-row">
             <span class="numeric-prefix">Rp</span>
@@ -3886,7 +3879,7 @@ document.addEventListener('click', (e) => {
     case 'logout':
       state.auth.isLoggedIn = false;
       navigateTo('welcome', false);
-      showToast('Signed out — switch user or log back in');
+      showToast('You have securely logged out');
       break;
     case 'toast':
       if (btn.dataset.message) showToast(btn.dataset.message);
