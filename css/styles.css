@@ -119,20 +119,22 @@ button {
 
 @media (max-width: 480px) {
   .stage {
-    padding: 0;
-    background: #ffffff;
+    padding: 14px 14px 18px;
+    background: radial-gradient(circle at top, #e7f6db 0%, #dce7dc 55%, #cfdcd0 100%);
   }
   .phone-shell {
     width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    border-radius: 0;
-    box-shadow: none;
-    padding-top: env(safe-area-inset-top, 0px);
+    max-width: 375px;
+    height: calc(100dvh - 32px);
+    min-height: 580px;
+    border-radius: 40px;
+    box-shadow:
+      0 14px 36px rgba(5, 70, 63, 0.2),
+      0 0 0 6px #18211f,
+      0 0 0 8px rgba(255, 255, 255, 0.45);
   }
   .status-bar {
-    display: none;
+    display: flex;
   }
 }
 
