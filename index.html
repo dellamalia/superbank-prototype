@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
   <div class="stage">
@@ -29,11 +29,25 @@
       <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
       <section class="bottom-sheet hidden" id="bottom-sheet" aria-modal="true" role="dialog"></section>
 
+      <!-- Simulated iOS Push Notification Banner (Payday Simulation) -->
+      <button type="button" class="ios-push-banner hidden" id="ios-push-banner" data-action="open-payday-confirm">
+        <img src="assets/superbank logo.png" alt="Superbank" />
+        <div style="flex:1;min-width:0;">
+          <div class="row-between">
+            <strong style="font-size:13px;">Is this your Payday?</strong>
+            <span style="font-size:11px;opacity:0.7;">now</span>
+          </div>
+          <div style="font-size:12px;opacity:0.88;margin-top:2px;line-height:1.35;">
+            We received Rp5,000,000. Tap to confirm before we split it.
+          </div>
+        </div>
+      </button>
+
       <!-- Toast Feedback -->
       <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
     </main>
   </div>
 
-  <script src="js/bundle.js?v=3"></script>
+  <script src="js/bundle.js?v=4"></script>
 </body>
 </html>
