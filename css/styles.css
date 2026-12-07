@@ -655,6 +655,16 @@ button {
   background: var(--sb-white);
 }
 
+input[type="date"].text-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  text-align: left;
+}
+
 .field-hint {
   font-size: 11.5px;
   color: var(--sb-text-muted);
@@ -2158,6 +2168,76 @@ button {
   font-weight: 800;
   text-align: right;
   color: var(--sb-text);
+}
+
+.blocked-badge-outer {
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: #f5dede;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px auto 4px;
+}
+
+.blocked-badge-inner {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  background: #fdecec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.milestone-box {
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.milestone-box.info { background: #dff4ea; color: #0b6b5e; }
+.milestone-box.warn { background: #fef4dd; color: #a56400; border: 1.5px solid #f5b942; }
+.milestone-box.limit { background: #fde8e8; color: #c93b2b; }
+
+.plan-months-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.plan-month-card {
+  background: #ffffff;
+  border: 1.5px solid var(--sb-border);
+  border-radius: 14px;
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.plan-month-card span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sb-text-muted);
+  font-weight: 600;
+}
+
+.plan-month-card strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sb-teal-dark);
+  margin-top: 2px;
 }
 
 .toast {
