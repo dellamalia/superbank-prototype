@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Superbank — Mobile Banking Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <main class="phone-shell" id="phone-shell" aria-label="Superbank Mobile App Prototype (iPhone 16 Pro)">
+      <!-- Fixed iPhone 16 Pro Status Bar + Dynamic Island -->
+      <header class="status-bar" id="status-bar">
+        <span class="status-time" id="status-time">14:58</span>
+        <div class="dynamic-island" aria-hidden="true"></div>
+        <img class="status-levels" src="assets/figma/status-levels.svg" alt="Signal, Wi-Fi, Battery" />
+      </header>
+
+      <!-- Scrollable Viewport Container -->
+      <div class="screen-viewport" id="screen-viewport"></div>
+
+      <!-- Sticky Bottom Navigation (shown on top-level tabs) -->
+      <nav class="bottom-nav hidden" id="bottom-nav" aria-label="Primary Navigation"></nav>
+
+      <!-- Notification Drawer / Sheet -->
+      <div class="sheet-backdrop hidden" id="sheet-backdrop"></div>
+      <section class="bottom-sheet hidden" id="bottom-sheet" aria-modal="true" role="dialog"></section>
+
+      <!-- Toast Feedback -->
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="js/bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,2058 @@
+/* ==========================================================================
+   Superbank Mobile Banking Prototype — iPhone 16 Pro (402 x 874)
+   Combines Real Superbank App UI + Agile Project Upgrades (PBI-101 – PBI-108)
+   ========================================================================== */
+
+:root {
+  /* Brand & Surface Palette */
+  --sb-bg-gradient: linear-gradient(180deg, #daf5c5 0%, #ffffff 44%);
+  --sb-hero-gradient: linear-gradient(164.3deg, #06564d 0%, #032f2a 100%);
+  --sb-teal-dark: #05463f;
+  --sb-teal-mid: #0b6b5e;
+  --sb-teal-deep: #032f2a;
+  --sb-lime: #b6f000;
+  --sb-lime-splash: #9ef000;
+  --sb-lime-hover: #a6de00;
+  --sb-lime-bar: #8fd62b;
+  --sb-lime-soft: #e4f6cf;
+  --sb-lime-tint: #f2fce1;
+  --sb-lime-border: #c5e88b;
+  --sb-amber: #f5a623;
+  --sb-amber-soft: #fef4dd;
+  --sb-amber-text: #a56400;
+  --sb-pink-badge: #f43f71;
+  --sb-green-badge: #1fa65a;
+  --sb-cyan-link: #27c4e8;
+
+  /* Neutrals */
+  --sb-white: #ffffff;
+  --sb-text: #1c1b1a;
+  --sb-text-secondary: #4a463f;
+  --sb-text-muted: #6b665f;
+  --sb-nav-inactive: #9aa39b;
+  --sb-border: #e8e3dc;
+  --sb-border-soft: #f0f3ec;
+  --sb-divider: #f3f5f2;
+  --sb-segment-bg: #eceae5;
+
+  /* Radii & Shadows */
+  --radius-card: 22px;
+  --radius-hero: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 3px 14px rgba(5, 70, 63, 0.08);
+  --shadow-nav: 0 -6px 12px rgba(5, 70, 63, 0.08);
+  --shadow-qris: 0 5px 10px rgba(5, 70, 63, 0.25);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-sans);
+  color: var(--sb-text);
+  background: #e5ece3;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Desktop presentation stage centering the iPhone 16 Pro (402 x 874) viewport */
+.stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px;
+  background: radial-gradient(circle at top, #e7f6db 0%, #dce7dc 55%, #cfdcd0 100%);
+}
+
+.phone-shell {
+  position: relative;
+  width: 375px;
+  max-width: 100%;
+  height: min(812px, calc(100vh - 24px));
+  min-height: 600px;
+  border-radius: 44px;
+  background: var(--sb-bg-gradient);
+  box-shadow:
+    0 24px 60px rgba(5, 70, 63, 0.2),
+    0 0 0 8px #18211f,
+    0 0 0 10px rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-shell.theme-splash {
+  background: #9ef000;
+}
+
+.phone-shell.theme-white {
+  background: #ffffff;
+}
+
+.phone-shell.theme-dark {
+  background: #141917;
+}
+
+.phone-shell.theme-celengan {
+  background: #033d37;
+}
+
+@media (max-width: 480px) {
+  .stage {
+    padding: 0;
+    background: #ffffff;
+  }
+  .phone-shell {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .status-bar {
+    display: none;
+  }
+}
+
+/* iPhone 16 Pro Status Bar + Mathematically Centered Dynamic Island */
+.status-bar {
+  flex-shrink: 0;
+  height: 54px;
+  padding: 12px 22px 6px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  z-index: 25;
+  position: relative;
+}
+
+.status-time {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: #000000;
+  line-height: 1;
+}
+
+.phone-shell.theme-dark .status-time,
+.phone-shell.theme-celengan .status-time {
+  color: #ffffff;
+}
+
+.dynamic-island {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  width: 102px;
+  height: 28px;
+  border-radius: 20px;
+  background: #000000;
+  pointer-events: none;
+}
+
+.status-levels {
+  height: 38px;
+  width: auto;
+  display: block;
+  margin-right: -10px;
+}
+
+.phone-shell.theme-dark .status-levels,
+.phone-shell.theme-celengan .status-levels {
+  filter: invert(1);
+}
+
+/* Scrollable Screen Viewport */
+.screen-viewport {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  position: relative;
+}
+
+.screen-viewport.has-bottom-nav {
+  padding-bottom: 92px;
+}
+
+.screen-viewport::-webkit-scrollbar {
+  width: 3px;
+}
+
+.screen-viewport::-webkit-scrollbar-thumb {
+  background: rgba(5, 70, 63, 0.16);
+  border-radius: 99px;
+}
+
+.screen-content {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Splash Screen (Matched to real superbank/IMG_0356.PNG)
+   ========================================================================== */
+.splash-screen {
+  flex: 1;
+  min-height: 100%;
+  background: radial-gradient(circle at 80% 18%, #b3f700 0%, #9ef000 45%, #8ee600 100%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.splash-wave {
+  position: absolute;
+  border-radius: 46%;
+  pointer-events: none;
+}
+
+.splash-wave.w1 {
+  width: 460px;
+  height: 460px;
+  top: -150px;
+  left: -130px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.splash-wave.w2 {
+  width: 520px;
+  height: 520px;
+  bottom: -230px;
+  right: -120px;
+  background: rgba(5, 70, 63, 0.06);
+}
+
+.splash-logo-lockup {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.splash-logo-lockup img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+
+.splash-wordmark {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: #032f2a;
+}
+
+.splash-tap-hint {
+  position: absolute;
+  bottom: 40px;
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(3, 47, 42, 0.72);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ==========================================================================
+   Real Superbank Welcome & Auth Flow (Matched to IMG_0364 & IMG_0365)
+   ========================================================================== */
+.welcome-screen {
+  background: #ffffff;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 24px;
+}
+
+.welcome-hero-art {
+  background: radial-gradient(circle at 50% 55%, #fff7d6 0%, #f1fce0 68%, #ffffff 100%);
+  border-radius: 26px;
+  padding: 18px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+
+.welcome-phone-mock {
+  width: 68px;
+  height: 112px;
+  border-radius: 16px;
+  background: #b6f000;
+  border: 3px solid #05463f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(5, 70, 63, 0.16);
+}
+
+.welcome-phone-mock img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.welcome-float-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #e6f2d3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 6px 14px rgba(5, 70, 63, 0.08);
+}
+
+.welcome-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--sb-text);
+  letter-spacing: -0.35px;
+}
+
+.welcome-sub {
+  font-size: 13.5px;
+  color: var(--sb-text-muted);
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.welcome-section-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--sb-text);
+  margin: 18px 0 12px;
+}
+
+.benefit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sb-text);
+}
+
+.benefit-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #eef9df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.reg-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  padding-left: 2px;
+}
+
+.reg-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--sb-text-secondary);
+}
+
+.reg-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #dff5c8;
+  color: var(--sb-teal-dark);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-cta-stack {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pill-cta-primary {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime);
+  color: var(--sb-teal-dark);
+  font-size: 15.5px;
+  font-weight: 800;
+  text-align: center;
+  transition: background 120ms ease;
+}
+
+.pill-cta-primary:active {
+  background: var(--sb-lime-hover);
+}
+
+.pill-cta-outline {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-white);
+  border: 1.5px solid #cde49d;
+  color: var(--sb-teal-dark);
+  font-size: 15.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Auth Form Screen — Authentic Superbank Minimal White Style (from YouTube walkthrough) */
+.auth-screen {
+  padding: 6px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  background: #ffffff;
+}
+
+.auth-progress-track {
+  width: 100%;
+  height: 4px;
+  background: #eef1ed;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.auth-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #9b6bff 0%, #38c996 55%, #b6f000 100%);
+  transition: width 240ms ease;
+}
+
+.sb-underline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid #e2e5df;
+}
+
+.sb-underline-group:focus-within {
+  border-bottom-color: var(--sb-teal-dark);
+}
+
+.sb-underline-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+}
+
+.sb-underline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sb-phone-prefix {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--sb-text);
+  padding-right: 8px;
+  border-right: 1.5px solid #e2e5df;
+}
+
+.sb-underline-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sb-text);
+}
+
+.sb-underline-input::placeholder {
+  color: #b7bdb6;
+  font-weight: 500;
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.2px;
+  color: var(--sb-text-secondary);
+  line-height: 1.48;
+  text-align: left;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.consent-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #c5cbc4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.consent-circle.checked {
+  background: var(--sb-teal-dark);
+  border-color: var(--sb-teal-dark);
+}
+
+/* 6-dot OTP & PIN indicators */
+.pin-dots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 22px 0 10px;
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #d8dcd6;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.pin-dot.filled {
+  background: var(--sb-teal-dark);
+  transform: scale(1.12);
+}
+
+/* Authentic Superbank White In-App Numeric Keypad */
+.pin-keypad {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+  padding: 12px 10px 6px;
+}
+
+.keypad-btn {
+  height: 54px;
+  border-radius: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sb-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 100ms ease;
+}
+
+.keypad-btn:active {
+  background: #eef4eb;
+}
+
+.pill-cta-primary:disabled,
+.pill-cta-primary.disabled {
+  background: #e4e7e2;
+  color: #9ba39b;
+  cursor: not-allowed;
+}
+
+.auth-card {
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sb-text-secondary);
+}
+
+.text-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--sb-border);
+  background: #fafbf9;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--sb-text);
+  outline: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.text-input:focus {
+  border-color: var(--sb-teal-dark);
+  background: var(--sb-white);
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: var(--sb-text-muted);
+}
+
+.auth-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.quick-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--sb-border);
+  background: var(--sb-white);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sb-text-secondary);
+}
+
+.quick-chip.active {
+  background: var(--sb-lime-soft);
+  border-color: var(--sb-teal-dark);
+  color: var(--sb-teal-dark);
+}
+
+/* ==========================================================================
+   Shared Sub-Header & Back Button
+   ========================================================================== */
+.sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px 14px;
+  min-height: 58px;
+}
+
+.sub-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.back-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  color: var(--sb-text);
+  flex-shrink: 0;
+}
+
+.back-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  font-size: 24px;
+}
+
+.back-btn.light {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.page-title {
+  font-size: 18.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--sb-text);
+  letter-spacing: -0.3px;
+}
+
+.status-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime);
+  color: var(--sb-teal-dark);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-pill.inactive {
+  background: var(--sb-segment-bg);
+  color: var(--sb-text-muted);
+}
+
+/* ==========================================================================
+   Homescreen (Real Superbank + Smart Money Management Upgrade)
+   ========================================================================== */
+.home-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 14px;
+}
+
+.avatar-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sb-teal-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px;
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.user-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 14.8px;
+  font-weight: 800;
+  color: var(--sb-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sb-text-secondary);
+  margin-top: 1px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.icon-action-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-action-btn img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  background: var(--sb-pink-badge);
+  color: var(--sb-white);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 5.5px;
+  border-radius: var(--radius-pill);
+  line-height: 1.1;
+}
+
+/* Balance Card */
+.balance-card {
+  margin: 0 18px 16px;
+  padding: 20px 20px 18px;
+  border-radius: 22px;
+  background: var(--sb-hero-gradient);
+  color: var(--sb-white);
+  position: relative;
+  overflow: hidden;
+}
+
+.balance-card::after {
+  content: '';
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgba(182, 240, 0, 0.06);
+  right: -70px;
+  bottom: -120px;
+  pointer-events: none;
+}
+
+.balance-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.balance-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.balance-dots-btn {
+  color: var(--sb-white);
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+
+.balance-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.balance-currency {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.balance-value {
+  font-size: 18.5px;
+  font-weight: 800;
+}
+
+.balance-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.balance-dots span {
+  width: 7.5px;
+  height: 7.5px;
+  border-radius: 50%;
+  background: var(--sb-white);
+}
+
+.eye-btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn img {
+  width: 19px;
+  height: 19px;
+}
+
+.balance-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0 10px;
+}
+
+.balance-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  padding-top: 11px;
+}
+
+.balance-action-pill {
+  position: absolute;
+  top: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--sb-white);
+}
+
+.balance-action-pill.new { background: var(--sb-amber); }
+.balance-action-pill.free { background: var(--sb-green-badge); }
+
+.balance-action-icon img {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.balance-action-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* Home White Sections */
+.home-section {
+  background: var(--sb-white);
+  border-top: 8px solid var(--sb-divider);
+  padding: 18px 18px 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--sb-text);
+  letter-spacing: -0.25px;
+}
+
+.section-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sb-cyan-link);
+}
+
+.upgrade-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime-soft);
+  color: var(--sb-teal-dark);
+}
+
+/* Real Superbank Horizontal Quick Tap Row (E-Wallet, Saku, Loan, Kartu Untung, Celengan, Deposito) */
+.quick-tap-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 14px 2px 4px;
+  scrollbar-width: none;
+}
+
+.quick-tap-row::-webkit-scrollbar { display: none; }
+
+.quick-tap-item {
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  text-align: center;
+}
+
+.quick-tap-pill {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 9px;
+  font-weight: 800;
+  color: #ffffff;
+  z-index: 2;
+}
+
+.quick-tap-pill.pink { background: var(--sb-pink-badge); }
+.quick-tap-pill.amber { background: var(--sb-amber); }
+
+.quick-tap-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #edf7e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.real-icon-round {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+}
+
+.real-icon-card {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.promo-banner-full {
+  flex: 0 0 100%;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  display: block;
+  scroll-snap-align: start;
+}
+
+.promo-banner-full img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.welcome-real-art {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 4px auto 14px;
+  display: block;
+  object-fit: contain;
+}
+
+.benefit-real-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.quick-tap-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sb-text);
+  line-height: 1.25;
+}
+
+/* Smart Money Management 5-Icon Grid (PBI-101 to PBI-108) */
+.smm-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+
+.smm-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.smm-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sb-lime-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.smm-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sb-text);
+}
+
+.smm-indicator {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime-bar);
+  margin: 12px auto 0;
+}
+
+/* Promo Carousel */
+.promo-carousel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.promo-carousel::-webkit-scrollbar { display: none; }
+
+.promo-banner {
+  flex: 0 0 92%;
+  border-radius: 15px;
+  overflow: hidden;
+  display: block;
+  text-align: left;
+}
+
+.promo-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.promo-card-qris {
+  flex: 0 0 92%;
+  border-radius: 15px;
+  padding: 14px 16px;
+  background: linear-gradient(115deg, #9ef000 0%, #b6f000 54%, #ff931e 54%, #ff7b00 100%);
+  color: #032f2a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+/* Real Home Cards (Loan, Kartu Untung, Deposito, Celengan) */
+.loan-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px;
+  border-radius: 20px;
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border-soft);
+  box-shadow: 0 3px 12px rgba(5, 70, 63, 0.08);
+  text-align: left;
+  width: 100%;
+}
+
+.loan-emoji {
+  font-size: 30px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.loan-body {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+}
+
+.loan-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sb-text);
+  margin-bottom: 3px;
+}
+
+.loan-desc {
+  font-size: 12px;
+  color: var(--sb-text-muted);
+  line-height: 1.45;
+}
+
+.loan-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--sb-amber);
+  color: var(--sb-white);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2.5px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.celengan-home-card {
+  border-radius: 20px;
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border-soft);
+  box-shadow: 0 3px 12px rgba(5, 70, 63, 0.08);
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+}
+
+.celengan-home-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.celengan-home-footer {
+  border-top: 1.5px dashed #e6e3dc;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--sb-text-secondary);
+}
+
+/* ==========================================================================
+   Real Celengan Detail Screen (IMG_0353.PNG)
+   ========================================================================== */
+.celengan-hero {
+  background: radial-gradient(circle at 50% 65%, #0a6359 0%, #033d37 72%);
+  color: #ffffff;
+  padding: 6px 18px 28px;
+  text-align: center;
+  position: relative;
+}
+
+.celengan-body {
+  background: #ffffff;
+  border-radius: 28px 28px 0 0;
+  padding: 20px 18px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.celengan-card {
+  background: #ffffff;
+  border: 1px solid #eceae4;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(5, 70, 63, 0.06);
+  overflow: hidden;
+}
+
+.celengan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 18px;
+  text-align: left;
+  border-bottom: 1px solid #f0eee9;
+}
+
+.celengan-row:last-child {
+  border-bottom: none;
+}
+
+.celengan-row-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #7c7870;
+  margin-bottom: 3px;
+}
+
+.celengan-row-val {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+/* ==========================================================================
+   Real QRIS Scanner Screen (IMG_0363.PNG)
+   ========================================================================== */
+.qris-scanner-screen {
+  flex: 1;
+  background: linear-gradient(180deg, #2d302b 0%, #4b473e 55%, #232824 100%);
+  color: #ffffff;
+  padding: 8px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.qris-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qris-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1.18;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+}
+
+.qris-laser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: #b6f000;
+  box-shadow: 0 0 18px 4px rgba(182, 240, 0, 0.75);
+  animation: qrisScan 2.6s ease-in-out infinite;
+}
+
+@keyframes qrisScan {
+  0%, 100% { top: 14%; }
+  50% { top: 76%; }
+}
+
+.qris-promo-pill {
+  background: #d8edff;
+  color: #0e2439;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.qris-controls {
+  display: flex;
+  gap: 54px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.qris-ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qris-ctrl-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sb-lime);
+  color: var(--sb-teal-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+/* ==========================================================================
+   Real Rewards, Vouchers & Missions (IMG_0357 – IMG_0362)
+   ========================================================================== */
+.rewards-hero {
+  margin: 0 0 14px;
+  padding: 20px 18px 18px;
+  background: linear-gradient(135deg, #ffd6e6 0%, #ffeaf2 55%, #f9d7e7 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rewards-hero.mint {
+  background: linear-gradient(135deg, #bdf6d6 0%, #dcfbe8 55%, #b5f0d1 100%);
+}
+
+.voucher-ticket {
+  background: #ffffff;
+  border: 1.5px solid var(--sb-border-soft);
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(5, 70, 63, 0.07);
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+}
+
+.voucher-ticket-top {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  align-items: center;
+}
+
+.voucher-ticket-bottom {
+  border-top: 1.5px dashed #e7e4dd;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--sb-text-muted);
+}
+
+.voucher-tag {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: #d8f4c4;
+  color: var(--sb-teal-dark);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.filter-pills::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sb-text-secondary);
+  background: transparent;
+  white-space: nowrap;
+}
+
+.filter-pill.active {
+  background: #d6f3c3;
+  color: var(--sb-teal-dark);
+}
+
+/* ==========================================================================
+   Bottom Navigation Bar (5 Tabs + Elevated QRIS)
+   ========================================================================== */
+.bottom-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  background: var(--sb-white);
+  box-shadow: var(--shadow-nav);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 0 4px 10px;
+  z-index: 30;
+}
+
+.bottom-nav.hidden { display: none; }
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--sb-nav-inactive);
+  font-size: 12px;
+  font-weight: 600;
+  position: relative;
+}
+
+.nav-item.active {
+  color: var(--sb-teal-dark);
+  font-weight: 800;
+}
+
+.nav-item img {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+.nav-qris { padding-top: 26px; }
+
+.nav-qris-fab {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--sb-teal-dark);
+  border: 5px solid var(--sb-white);
+  box-shadow: var(--shadow-qris);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-qris-fab img {
+  width: 26px;
+  height: 26px;
+}
+
+/* ==========================================================================
+   Feature Screens (PBI-101 to PBI-108) Shared Components
+   ========================================================================== */
+.page-body {
+  padding: 4px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.hero-card {
+  background: var(--sb-hero-gradient);
+  border-radius: 24px;
+  padding: 20px 18px 18px;
+  color: var(--sb-white);
+}
+
+.hero-eyebrow {
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-amount {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-top: 4px;
+  line-height: 1.15;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-track.light {
+  background: #eae7e1;
+  height: 10px;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime);
+  transition: width 240ms ease;
+}
+
+.hero-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.surface-card {
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 20px;
+  padding: 15px 16px;
+}
+
+.surface-card.highlight-border { border-color: var(--sb-lime-border); }
+.surface-card.soft-green { background: var(--sb-lime-soft); border-color: var(--sb-lime-border); }
+
+.card-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+.card-action-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sb-teal-mid);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 18px;
+  padding: 13px 14px;
+}
+
+.stat-label { font-size: 12.5px; font-weight: 500; color: var(--sb-text-muted); }
+.stat-value { font-size: 17px; font-weight: 800; color: var(--sb-text); margin-top: 2px; }
+
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 20px;
+  padding: 16px;
+  width: 100%;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.menu-card:active { background: #f8faf7; }
+.menu-card-body { flex: 1; min-width: 0; }
+.menu-card-title { font-size: 15px; font-weight: 800; color: var(--sb-text); margin-bottom: 2px; }
+.menu-card-desc { font-size: 12.5px; font-weight: 500; color: var(--sb-text-muted); line-height: 1.42; }
+.chevron { font-size: 20px; font-weight: 800; color: var(--sb-teal-mid); flex-shrink: 0; }
+
+.kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0eee9;
+}
+
+.kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+.kv-row:first-child { padding-top: 0; }
+.kv-label { font-size: 13.5px; color: var(--sb-text-secondary); font-weight: 500; }
+.kv-value { font-size: 14.5px; font-weight: 800; color: var(--sb-text); text-align: right; }
+.kv-value.teal { color: var(--sb-teal-dark); }
+
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--sb-segment-bg);
+  border-radius: 16px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.segmented-tab {
+  padding: 9px 6px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sb-text-muted);
+}
+
+.segmented-tab.active {
+  background: var(--sb-white);
+  color: var(--sb-teal-dark);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.numeric-input-box {
+  background: var(--sb-white);
+  border: 2px solid var(--sb-teal-dark);
+  border-radius: 18px;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.numeric-input-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sb-text-muted);
+}
+
+.numeric-input-row { display: flex; align-items: baseline; gap: 7px; }
+.numeric-prefix { font-size: 16.5px; font-weight: 700; color: var(--sb-text-muted); }
+
+.numeric-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--sb-text);
+}
+
+.preset-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.preset-chip {
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--sb-border);
+  background: var(--sb-white);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+.preset-chip.active {
+  background: var(--sb-lime-soft);
+  border-color: var(--sb-teal-dark);
+  color: var(--sb-teal-dark);
+}
+
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-border);
+  border-radius: 18px;
+  padding: 14px;
+  width: 100%;
+  text-align: left;
+}
+
+.radio-card.selected {
+  background: var(--sb-lime-tint);
+  border: 2px solid var(--sb-lime-bar);
+}
+
+.radio-card-body { flex: 1; min-width: 0; }
+.radio-card-title { font-size: 14.5px; font-weight: 800; color: var(--sb-text); }
+.radio-card-desc { font-size: 12.2px; color: var(--sb-text-muted); line-height: 1.4; margin-top: 2px; }
+
+.radio-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #c9c3ba;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.radio-card.selected .radio-circle { border-color: var(--sb-teal-dark); }
+.radio-card.selected .radio-circle::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sb-teal-dark);
+}
+
+.toggle-switch {
+  width: 52px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: #d8d5ce;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.toggle-switch.on { background: var(--sb-lime); }
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sb-white);
+  transition: transform 180ms ease;
+}
+
+.toggle-switch.on .toggle-knob {
+  transform: translateX(22px);
+  background: var(--sb-teal-dark);
+}
+
+.primary-cta {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime);
+  color: var(--sb-teal-dark);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  margin-top: auto;
+}
+
+.secondary-cta {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-white);
+  border: 1.5px solid var(--sb-teal-dark);
+  color: var(--sb-teal-dark);
+  font-size: 14.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.multi-bar {
+  display: flex;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  gap: 3px;
+  margin: 8px 0 10px;
+}
+
+.multi-bar-seg { height: 100%; border-radius: 4px; }
+
+.alloc-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.alloc-legend-item strong { display: block; font-size: 12.5px; font-weight: 800; }
+.alloc-legend-item span { font-size: 12.5px; color: var(--sb-text-muted); font-weight: 600; }
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0eee9;
+}
+
+.tx-row:last-child { border-bottom: none; }
+.tx-info { flex: 1; min-width: 0; }
+.tx-title { font-size: 14px; font-weight: 700; color: var(--sb-text); }
+.tx-sub { font-size: 12px; color: var(--sb-text-muted); margin-top: 1px; }
+.tx-amount { font-size: 14px; font-weight: 800; color: var(--sb-text); white-space: nowrap; }
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 155px;
+  padding: 14px 12px 6px;
+  border-bottom: 1px solid #eceae4;
+  gap: 20px;
+}
+
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.chart-bar-val { font-size: 12.5px; font-weight: 800; }
+.chart-bar { width: 100%; max-width: 96px; border-radius: 14px 14px 4px 4px; }
+.chart-bar.prev { background: #b6dbcb; }
+.chart-bar.curr { background: var(--sb-teal-dark); }
+
+.chart-labels { display: grid; grid-template-columns: 1fr 1fr; text-align: center; padding-top: 8px; }
+.chart-labels strong { display: block; font-size: 13px; font-weight: 800; }
+.chart-labels span { font-size: 11.5px; color: var(--sb-text-muted); }
+
+.trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-amber-soft);
+  color: var(--sb-amber-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-lime-soft);
+  border: 1.5px solid var(--sb-teal-dark);
+  color: var(--sb-teal-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sprite-box {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.sprite-box img {
+  position: absolute;
+  max-width: none;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Bottom Sheet & Toast */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 47, 42, 0.42);
+  z-index: 40;
+}
+
+.sheet-backdrop.hidden,
+.bottom-sheet.hidden,
+.toast.hidden { display: none; }
+
+.bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 75%;
+  background: var(--sb-white);
+  border-radius: 26px 26px 0 0;
+  padding: 12px 18px 24px;
+  z-index: 50;
+  overflow-y: auto;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.16);
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: #d9d6cf;
+  margin: 0 auto 12px;
+}
+
+.notif-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0eee9;
+  align-items: flex-start;
+}
+
+.notif-item:last-child { border-bottom: none; }
+.notif-logo { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+
+.toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 88px;
+  background: var(--sb-teal-dark);
+  color: var(--sb-white);
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  z-index: 60;
+  box-shadow: 0 8px 20px rgba(5, 70, 63, 0.28);
+}
+
+/* Utility */
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stack-xs { display: flex; flex-direction: column; gap: 5px; }
+.stack-sm { display: flex; flex-direction: column; gap: 9px; }
+.stack-md { display: flex; flex-direction: column; gap: 12px; }
+.section-subtitle { font-size: 15px; font-weight: 800; color: var(--sb-text); margin-top: 2px; }
+.helper-center { text-align: center; font-size: 12.2px; color: var(--sb-text-muted); line-height: 1.48; padding: 2px 8px; }
+
+.pill-badge-completed {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--sb-amber);
+  color: var(--sb-text);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.icon-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.icon-tile.mint { background: #dff4ea; }
+.icon-tile.cream { background: #fef4dd; }
+.icon-tile.lime { background: var(--sb-lime-soft); }
