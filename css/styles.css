@@ -2084,18 +2084,80 @@ button {
   gap: 8px;
 }
 
-.question-circle {
-  width: 78px;
-  height: 78px;
+/* Exact Figma Concentric Success Checkmark Circle (10. PBI-102, 5. PBI-107, 10. PBI-108) */
+.success-badge-outer {
+  width: 136px;
+  height: 136px;
   border-radius: 50%;
-  background: #f5efd6;
+  background: #daf79d;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  margin: 4px auto 4px;
+}
+
+.success-badge-inner {
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  background: #b6f000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* Exact Figma Concentric Question Circle (7. PBI-108 Confirm Payday) */
+.question-circle {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: #e3edc2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px auto 4px;
+}
+
+.question-circle-inner {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #fcf1d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
   font-weight: 900;
-  color: #c93b2b;
-  margin: 0 auto 4px;
+  color: #cf3b2b;
+  line-height: 1;
+}
+
+/* Pill Percentage Input for 5. PBI-108 Allocation Setup */
+.alloc-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 14px;
+  min-width: 82px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--sb-border);
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--sb-text);
+}
+
+.alloc-pct-pill input {
+  width: 34px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: right;
+  color: var(--sb-text);
 }
 
 .toast {
