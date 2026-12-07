@@ -1740,9 +1740,27 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--sb-text-muted);
+}
+
+.edit-pencil-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eff7e7;
+  color: var(--sb-teal-dark);
+  flex-shrink: 0;
+}
+
+.edit-pencil-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
 }
 
 .numeric-input-row { display: flex; align-items: baseline; gap: 7px; }
